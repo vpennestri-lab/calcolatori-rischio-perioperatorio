@@ -290,7 +290,23 @@ footer{max-width:980px;margin:30px auto 0 auto;padding:16px 20px 0 20px;border-t
     </div>
     <div class="chk"><input type="checkbox" id="nhfs-male"><label for="nhfs-male">Sesso maschile</label><span class="pts">+1</span></div>
     <div class="chk"><input type="checkbox" id="nhfs-hb"><label for="nhfs-hb">Emoglobina all'ingresso &le;10 g/dl</label><span class="pts">+1</span></div>
-    <div class="chk"><input type="checkbox" id="nhfs-amts"><label for="nhfs-amts">Abbreviated Mental Test Score (AMTS) &le;6/10</label><span class="pts">+1</span></div>
+    <div class="field">
+      <label class="flabel">Abbreviated Mental Test Score (AMTS)</label>
+      <select id="nhfs-amts-score">
+        <option value="10">10/10</option>
+        <option value="9">9/10</option>
+        <option value="8">8/10</option>
+        <option value="7">7/10</option>
+        <option value="6">6/10</option>
+        <option value="5">5/10</option>
+        <option value="4">4/10</option>
+        <option value="3">3/10</option>
+        <option value="2">2/10</option>
+        <option value="1">1/10</option>
+        <option value="0">0/10</option>
+      </select>
+      <p class="note" style="margin-top:8px;"><strong>Le 10 domande dell'AMTS</strong> (1 punto per ogni risposta corretta): 1) Et&agrave; del paziente &middot; 2) Ora approssimativa (all'ora pi&ugrave; vicina) &middot; 3) Un indirizzo da far ripetere alla fine del test (es. "Via Roma 42") &middot; 4) Anno corrente &middot; 5) Nome dell'ospedale/luogo in cui si trova &middot; 6) Riconoscimento di due persone presenti (es. medico, infermiere) &middot; 7) Data di nascita &middot; 8) Anno di un evento storico noto (es. inizio di una guerra mondiale) &middot; 9) Nome dell'attuale capo di Stato/Presidente &middot; 10) Contare a ritroso da 20 a 1 senza errori.</p>
+    </div>
     <div class="chk"><input type="checkbox" id="nhfs-institution"><label for="nhfs-institution">Residente in struttura assistenziale/istituzionale</label><span class="pts">+1</span></div>
     <div class="chk"><input type="checkbox" id="nhfs-comorbid"><label for="nhfs-comorbid">&ge;2 comorbilit&agrave; significative</label><span class="pts">+1</span></div>
     <div class="chk"><input type="checkbox" id="nhfs-malignancy"><label for="nhfs-malignancy">Neoplasia attiva o trattata negli ultimi 20 anni</label><span class="pts">+1</span></div>
@@ -518,11 +534,13 @@ APFEL_ITEMS.forEach(it=>document.getElementById("apfel-"+it.id).addEventListener
 renderApfel();
 
 /* ===== NHFS ===== */
-const NHFS_CHECKS = ["nhfs-male","nhfs-hb","nhfs-amts","nhfs-institution","nhfs-comorbid","nhfs-malignancy"];
+const NHFS_CHECKS = ["nhfs-male","nhfs-hb","nhfs-institution","nhfs-comorbid","nhfs-malignancy"];
 function renderNHFS(){
   const age = parseInt(document.getElementById("nhfs-age").value);
   let n = age;
   NHFS_CHECKS.forEach(id=>{ if(document.getElementById(id).checked) n++; });
+  const amtsScore = parseInt(document.getElementById("nhfs-amts-score").value);
+  if(amtsScore<=6) n++;
   const mortality = 100/(1+Math.exp(5.012-(n*0.481)));
   const riskClass = n<=4 ? "risk-low" : (n<=6 ? "risk-mid" : "risk-high");
   document.getElementById("nhfs-result").innerHTML = `
@@ -531,6 +549,7 @@ function renderNHFS(){
   `;
 }
 document.getElementById("nhfs-age").addEventListener("change", renderNHFS);
+document.getElementById("nhfs-amts-score").addEventListener("change", renderNHFS);
 NHFS_CHECKS.forEach(id=>document.getElementById(id).addEventListener("change", renderNHFS));
 renderNHFS();
 
